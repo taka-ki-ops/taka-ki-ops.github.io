@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<title>期末学習プログラム</title>
+</head>
+<body>
+
+<!-- ██████████████████████████████████████████████████████████████████
+     ■■■  カード登録エリア  ここから  ■■■   （編集するのはこの範囲だけ）
+
+     【カードを追加】下の6行をコピーして、入れたい単元の中に貼り付ける
+
+        <study-card title="リストに出るタイトル">
+          <side-a> A面（問題）をHTMLで書く </side-a>
+          <side-b> B面（答え）をHTMLで書く </side-b>
+        </study-card>
+
+     【画像を使う】  A面にもB面にも書ける。大きさはカードに合わせて自動調整
+        <img src="content/画像名.png" alt="画像の説明">
+
+     【画像の空所補充】A面の画像に data-blank と書くと、B面の画像と見比べて
+                     違う部分を空所として自動で見つける（押すと答えが出る）
+        <side-a><img src="content/001_a.png" data-blank alt="説明"></side-a>
+        <side-b><img src="content/001_b.png" alt="説明"></side-b>
+       ・2枚は同じ大きさ、空所以外は同じ位置にそろえる（PNGがおすすめ）
+       ・空所が1つにまとまる → data-gap="4" のように小さい数を付ける
+         1つの空所が分かれる → data-gap="25" のように大きい数を付ける
+
+     【カードを削除】<study-card …> から </study-card> までを消す
+     【単元を追加】  <study-unit name="単元名"> ～ </study-unit> を
+                     「基本」か「応用」の study-level の中に書く
+     【並び順】      ここに書いた順番が、そのままリストの順番になる
+
+     【注意】
+      ・A面とB面は必ずセットで書く（片方が無い・空だとエラーが出る）
+      ・同じ単元の中で同じタイトルは使えない
+      ・タイトルや単元名を変えると、そのカードの記録（日時・定着度）は
+        新しいカード扱いになる。記録を残したいときは、最初から
+        <study-card id="k001" title="…"> のように id を付けておく
+      ・文字としての < と > は &lt; と &gt; と書く
+     ██████████████████████████████████████████████████████████████████ -->
+<template id="card-data">
+
+  <!-- ==================== 基本 ==================== -->
+  <study-level name="基本">
+
+    <!-- ---------- 単元 ---------- -->
+    <study-unit name="テスト：画像の空所補充">
+
+      <study-card title="テストカード">
+        <side-a><img src="https://taka-ki-ops.github.io/content/test001_a.png" data-blank alt="段階1：反応1-3"></side-a>
+        <side-b><img src="https://taka-ki-ops.github.io/content/test001_b.png" alt="段階1：反応1-3"></side-b>
+      </study-card>
+
+      <study-card title="B05 テスト01">
+        <side-a><img src="https://taka-ki-ops.github.io/content/B05_test01a.png" data-blank data-gap="16" alt="a〜dの血球の名前"></side-a>
+        <side-b><img src="https://taka-ki-ops.github.io/content/B05_test01b.png" alt="a〜dの血球の名前"></side-b>
+      </study-card>
+
+    </study-unit>
+
+    <!-- ---------- 単元 ---------- -->
+    <study-unit name="サンプル単元1：文字の書き方">
+
+      <study-card title="ふつうの文章">
+        <side-a>光合成が行われる、植物の細胞の中にある緑色の小さなつくりを何というか。（この問題文は、リスト上でのテキストスクロールを確かめられるように長めに書いてあります）</side-a>
+        <side-b><b>葉緑体</b></side-b>
+      </study-card>
+
+      <study-card title="下付き・上付き文字">
+        <side-a>水と、硫酸イオンの化学式は？</side-a>
+        <side-b>
+          <p>水：H<sub>2</sub>O</p>
+          <p>硫酸イオン：SO<sub>4</sub><sup>2−</sup></p>
+        </side-b>
+      </study-card>
+
+      <study-card title="ふりがな">
+        <side-a><ruby>枕草子<rt>まくらのそうし</rt></ruby>の作者は？</side-a>
+        <side-b><ruby>清少納言<rt>せいしょうなごん</rt></ruby></side-b>
+      </study-card>
+
+    </study-unit>
+
+    <!-- ---------- 単元 ---------- -->
+    <study-unit name="サンプル単元2：英単語">
+
+      <study-card title="abandon">
+        <side-a>abandon</side-a>
+        <side-b>
+          <p><b>捨てる、断念する</b></p>
+          <p>They <mark>abandoned</mark> the plan.<br>彼らはその計画を断念した。</p>
+        </side-b>
+      </study-card>
+
+      <study-card title="evidence">
+        <side-a>evidence</side-a>
+        <side-b><b>証拠、根拠</b>（数えられない名詞）</side-b>
+      </study-card>
+
+    </study-unit>
+
+  </study-level>
+
+  <!-- ==================== 応用 ==================== -->
+  <study-level name="応用">
+
+    <!-- ---------- 単元 ---------- -->
+    <study-unit name="サンプル単元3：リストと表">
+
+      <study-card title="箇条書き">
+        <side-a>三権分立の「三権」と、それぞれを担当する日本の機関は？</side-a>
+        <side-b>
+          <ul>
+            <li><b>立法権</b>：国会</li>
+            <li><b>行政権</b>：内閣</li>
+            <li><b>司法権</b>：裁判所</li>
+          </ul>
+        </side-b>
+      </study-card>
+
+      <study-card title="表">
+        <side-a>sin 30°、sin 45°、sin 60° の値は？</side-a>
+        <side-b>
+          <table>
+            <tr><th>角度</th><th>sin</th></tr>
+            <tr><td>30°</td><td>1/2</td></tr>
+            <tr><td>45°</td><td>√2/2</td></tr>
+            <tr><td>60°</td><td>√3/2</td></tr>
+          </table>
+        </side-b>
+      </study-card>
+
+    </study-unit>
+
+  </study-level>
+
+</template>
+<!-- ██████████████████████████████████████████████████████████████████
+     ■■■  カード登録エリア  ここまで  ■■■
+     これより下はプログラム本体なので、ふだんは触らなくて大丈夫です
+     ██████████████████████████████████████████████████████████████████ -->
+
+
+<style>
+:root{
+  color-scheme:light dark;
+  --desk:#e4ebec; --paper:#fff; --ink:#1b2a31; --sub:#53656d; --line:#c5d1d4;
+  --a:#0b6b5c; --b:#c2322b; --on:#fff; --press:#eef3f3;
+  --m1:#c2322b; --m2:#8f5b00; --m3:#0b6b5c;
+  --t1:#fbe3e0; --t2:#fbeec9; --t3:#d8f0e9;
+  --fs:clamp(19px,2.6vw,24px);
+  --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP","Noto Sans CJK JP",Meiryo,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --desk:#121b1f; --paper:#1e2a2f; --ink:#e8eff0; --sub:#a3b4ba; --line:#3a4b52;
+  --a:#5cc9b4; --b:#ff8b80; --on:#10191c; --press:#28373d;
+  --m1:#ff8b80; --m2:#e8b04f; --m3:#5cc9b4;
+  --t1:#432a2b; --t2:#3f3520; --t3:#1d3f3a;
+}}
+:root[data-size=s]{--fs:clamp(16px,2vw,19px)}
+:root[data-size=l]{--fs:clamp(25px,3.6vw,33px)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.7 var(--font)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+h1,h2,p,ul{margin:0}
+#app{max-width:760px;margin:0 auto;min-height:100vh;min-height:100dvh;
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+
+/* ---- スライド展開 ---- */
+.slide{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .28s ease,visibility .28s}
+.slide.open{grid-template-rows:1fr;visibility:inherit}
+.slide>div{overflow:hidden;min-height:0}
+
+/* ---- トップ ---- */
+.home{position:relative}
+.home h1{font-size:clamp(26px,7vw,38px);line-height:1.3;margin:4vh 0 28px}
+.gearbox{position:relative;z-index:10;display:flex;justify-content:flex-end}
+.gear{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--paper);border:1px solid var(--line);color:var(--a)}
+.gear svg{width:26px;height:26px}
+.settings{position:absolute;top:56px;right:0;width:min(340px,calc(100vw - 32px));padding:16px 18px 20px;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 36px rgb(0 0 0/.28)}
+.settings[hidden]{display:none}
+.settings h2{font-size:18px}
+.settings h3{margin:14px 0 6px;font-size:14px;font-weight:700;color:var(--sub)}
+.shead{display:flex;align-items:center;justify-content:space-between}
+.shead button{width:44px;height:44px;margin-right:-10px;font-size:22px;line-height:1;color:var(--sub)}
+.seg{display:flex;border:1px solid var(--a);border-radius:8px;overflow:hidden}
+.seg button{flex:1;min-height:46px;color:var(--a);font-weight:700}
+.seg button+button{border-left:1px solid var(--a)}
+.seg button:focus-visible{outline-offset:-4px}
+.seg button[aria-pressed=true]{background:var(--a);color:var(--on)}
+.sample{height:64px;display:grid;place-items:center;font-size:var(--fs);line-height:1.3}
+.menu{display:grid;gap:12px}
+.tab{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:76px;
+  padding:14px 20px 14px 56px;background:var(--paper);border:1px solid var(--line);border-radius:8px;text-align:left;font-size:20px;font-weight:700}
+.tab::before,.face::before{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:var(--desk);border:1px solid var(--line)}
+.tab::before{left:20px;top:calc(50% - 8px)}
+.tab small{font-size:14px;font-weight:400;color:var(--sub);white-space:nowrap}
+.levels{display:grid;gap:8px;padding:10px 0 2px 24px}
+.lv{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 16px;background:var(--paper);border:1px solid var(--line);border-radius:8px;text-align:left}
+.lv span:last-child{margin-left:auto;color:var(--sub);font-size:14px}
+.lv:disabled{opacity:.55}
+.num{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:var(--on);font-weight:700;line-height:1;background:var(--c)}
+.empty{padding:20px;text-align:center;color:var(--sub)}
+.note{margin-top:20px;font-size:14px;color:var(--b)}
+.note button{text-decoration:underline;text-underline-offset:3px;min-height:44px}
+@media (hover:hover){.row:not(.m) .peek:hover,.tab:hover,.lv:not(:disabled):hover,.pill:hover,.go:hover{background:var(--press)}}
+
+/* ---- リスト ---- */
+.bar{display:flex;align-items:center;gap:12px;min-height:44px}
+.up{flex:none;min-height:44px;padding:0 12px 0 0;color:var(--a);font-weight:700}
+.list h1{font-size:26px;margin:8px 0 16px}
+.unit{background:var(--paper);border:1px solid var(--line);border-radius:8px;margin-bottom:12px}
+.uhead{display:flex;align-items:center;gap:8px;padding:10px 12px 10px 0}
+.uname{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:48px;padding-left:16px;text-align:left;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.uname i{flex:none;width:8px;height:8px;border:solid var(--a);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .2s}
+.uname[aria-expanded=true] i{transform:rotate(45deg)}
+.pill{flex:none;min-height:44px;padding:0 12px;border:1px solid var(--a);border-radius:22px;color:var(--a);font-size:14px;font-weight:700;white-space:nowrap}
+.rows{list-style:none;padding:0;border-top:1px solid var(--line)}
+.line{display:flex;align-items:stretch}
+.row+.row{border-top:1px solid var(--line)}
+.peek{position:relative;flex:1;min-width:0;height:64px;padding:0 34px 0 16px;display:flex;flex-direction:column;justify-content:center;align-items:stretch;text-align:left;line-height:1.4}
+.peek::after{content:"";position:absolute;right:14px;top:calc(50% - 6px);width:8px;height:8px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+.peek[aria-expanded=true]::after{transform:translateY(4px) rotate(225deg)}
+.touch .peek{height:auto;min-height:68px;padding-top:6px;padding-bottom:6px}
+.touch .on .t{font-size:13px;font-weight:700}
+.touch .peek.on .s{display:block}
+.ans{display:flex;gap:12px;margin:0 16px;padding:12px 0 16px;border-top:1px dashed var(--line);overflow-x:auto;overflow-wrap:anywhere}
+.ans>b{flex:none;font-size:13px;line-height:27px;color:var(--b)}
+.ans>div{min-width:0;flex:1}
+.peek:focus-visible{outline-offset:-3px}
+.t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.s{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clip{display:none}
+.on .t{flex:none;font-size:12px;color:var(--a);-webkit-line-clamp:1}
+.peek.on .s{display:none}
+.on .clip{display:block;overflow:hidden;white-space:nowrap;line-height:1.9}
+.run{display:inline-block;padding-right:4px}
+.go{flex:none;width:60px;font-size:20px;color:var(--a);border-left:1px solid var(--line)}
+
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:-6px 0 14px;font-size:13px;color:var(--sub)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:16px;height:16px;border-radius:4px;background:var(--bg);border:2px solid var(--c)}
+.row.m{background:var(--bg);box-shadow:inset 6px 0 0 var(--c)}
+.row.m .num{width:26px;height:26px;font-size:14px;align-self:center;margin-right:10px}
+.unit{overflow:hidden}
+
+/* ---- 単語カード ---- */
+#app.study{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0;overflow:hidden;
+  padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+.where{flex:1;min-width:0;font-size:14px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.count{flex:none;font-variant-numeric:tabular-nums;font-weight:700}
+.prog{flex:none;height:4px;margin:4px 0 12px;border-radius:2px;background:var(--line);overflow:hidden}
+.prog div{height:100%;background:var(--a)}
+.stage{flex:1;min-height:0;perspective:1400px}
+.face{position:relative;height:100%;display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:10px;
+  --c:var(--a);touch-action:pan-y;overflow:hidden}
+.face.b{--c:var(--b)}
+.face::before{left:16px;top:16px;width:20px;height:20px}
+.fhead{flex:none;display:flex;gap:12px;align-items:baseline;padding:12px 16px 10px 50px;border-bottom:2px solid var(--c)}
+.fhead b{color:var(--c);white-space:nowrap}
+.fhead span{min-width:0;font-size:14px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.body{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;padding:20px;font-size:var(--fs);overflow-wrap:anywhere}
+.body>div{margin:auto;min-width:0;max-width:100%}
+.stage,.stage .body,.stage .body *{touch-action:pan-y pinch-zoom}
+.zoomed .stage,.zoomed .stage .body,.zoomed .stage .body *{touch-action:auto}
+/* 画像カード：指の拡大はプログラム側で行う */
+.stage .pinch .body,.stage .pinch .body *{touch-action:pan-y}
+.stage .big .body,.stage .big .body *{touch-action:none}
+.big .body{overflow:hidden}
+.pinch .body>div{transform-origin:0 0}
+.unzoom{position:absolute;right:10px;top:8px;z-index:2;min-height:36px;padding:0 14px;border-radius:18px;background:var(--a);color:var(--on);font-size:13px;font-weight:700}
+.unzoom[hidden]{display:none}
+.stage .face.wide,.stage .wide .body,.stage .wide .body *{touch-action:auto}
+:is(.body,.ans) p+p,:is(.body,.ans) p+ul,:is(.body,.ans) p+ol,:is(.body,.ans) p+table{margin-top:.6em}
+:is(.body,.ans) ul,:is(.body,.ans) ol{padding-left:1.4em}
+:is(.body,.ans) img,:is(.body,.ans) svg,:is(.body,.ans) video{max-width:100%;height:auto}
+:is(.body,.ans) table{border-collapse:collapse;overflow-wrap:normal}
+:is(.body,.ans) th,:is(.body,.ans) td{border:1px solid var(--line);padding:6px 14px}
+:is(.body,.ans) th{background:var(--press)}
+:is(.body,.ans) mark{background:none;color:var(--b);font-weight:700}
+:is(.body,.ans) pre{white-space:pre-wrap}
+/* 画像：カードの幅と高さに収まる大きさを上限にする */
+.body{container-type:size}
+.body img{vertical-align:middle;max-height:60vh;max-height:max(100cqh,90px)}
+.ans img{max-height:60vh}
+.blankimg{position:relative;display:block;margin:0 auto;line-height:0;width:min(100%,var(--w));width:min(100%,var(--w),max(100cqh,90px)*var(--r))}
+.body .blankimg img{display:block;width:100%;max-height:none}
+.body .blankimg .key{position:absolute;inset:0;height:100%;pointer-events:none}
+.body .blankimg .key[hidden]{display:none}
+.hole{position:absolute;border-radius:3px;outline:1.5px dashed var(--b);outline-offset:1px;cursor:pointer}
+.hole:hover{background:rgb(194 50 43/.12)}
+.hole[aria-pressed=true]{outline:1px solid rgb(120 140 145/.45);background:none}
+.hole:focus-visible{outline:3px solid #0b6b5c;outline-offset:2px}
+.imgnote{margin-top:10px;font-size:14px;line-height:1.6;color:var(--b);text-align:center}
+@media (max-width:600px){.body{padding:14px 10px}}
+.foot{flex:none;padding:10px 16px 14px;border-top:1px solid var(--line)}
+.last{font-size:14px;color:var(--sub);margin-bottom:8px}
+.last time{color:var(--ink);font-variant-numeric:tabular-nums}
+.marks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mark{min-height:52px;border:2px solid var(--c);border-radius:8px;color:var(--c);line-height:1.2;font-size:13px}
+.mark b{display:block;font-size:19px}
+.mark[aria-pressed=true]{background:var(--c);color:var(--on)}
+.nav{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:20px;pointer-events:none;z-index:5}
+.nav button{pointer-events:auto;width:min(38vw,170px);height:60px;border-radius:30px;background:var(--a);color:var(--on);font-size:26px;line-height:1;box-shadow:0 4px 14px rgb(0 0 0/.22)}
+.nav button:disabled{background:var(--line);color:var(--sub);box-shadow:none}
+.nav-top .nav{bottom:auto;top:calc(10px + env(safe-area-inset-top))}
+#app.study.nav-top{padding-top:calc(78px + env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom))}
+/* PC（マウス操作）では左端と右端に置く */
+@media (hover:hover) and (pointer:fine){
+  #app.study:not(.nav-top){max-width:952px;padding-left:96px;padding-right:96px;padding-bottom:24px}
+  .study:not(.nav-top) .nav{top:0;bottom:0;align-items:center;justify-content:space-between;padding:0 18px}
+  .study:not(.nav-top) .nav button{width:60px;height:96px}
+}
+.end{height:100%;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.end h2{font-size:24px}
+.end>:first-child{margin-top:auto}
+.end>:last-child{margin-bottom:auto}
+.units{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:520px}
+.units button{min-width:0;min-height:76px;padding:10px 12px;border-radius:10px;background:var(--a);color:var(--on);font-weight:700;line-height:1.4}
+.units small{display:block;font-size:12px;font-weight:400;overflow-wrap:anywhere}
+.units button:disabled{background:none;border:1px solid var(--line);color:var(--sub)}
+.end .pill{flex:none;min-width:200px;min-height:50px;background:var(--paper);font-size:16px}
+
+/* スマホ横向きなど、高さが少ない画面では上下を詰める */
+@media (max-height:480px){
+  #app.study{padding-top:6px;padding-bottom:calc(58px + env(safe-area-inset-bottom))}
+  #app.study.nav-top{padding-top:56px;padding-bottom:6px}
+  .study .bar,.study .up{min-height:34px}
+  .prog{margin:0 0 6px}
+  .nav{bottom:calc(6px + env(safe-area-inset-bottom))}
+  .nav-top .nav{top:6px}
+  .nav button{height:46px}
+  .fhead{padding-top:4px;padding-bottom:3px}
+  .face::before{top:8px}
+  .body{padding-top:8px;padding-bottom:8px}
+  .foot{display:flex;align-items:center;gap:12px;padding:6px 12px}
+  .last{margin:0;font-size:12px;flex:none}
+  .marks{flex:1}
+  .mark{min-height:40px}
+  .mark b{display:inline;margin-right:6px;font-size:16px}
+}
+
+/* ---- エラーダイアログ ---- */
+dialog{width:min(560px,calc(100vw - 32px));max-height:80vh;padding:22px;border:0;border-top:6px solid var(--b);border-radius:8px;background:var(--paper);color:var(--ink);overflow:auto}
+dialog::backdrop{background:rgb(0 0 0/.5)}
+dialog h2{font-size:19px;color:var(--b)}
+dialog ul{padding-left:1.2em;margin:12px 0}
+dialog li{margin-bottom:8px;overflow-wrap:anywhere}
+dialog p{font-size:14px;color:var(--sub)}
+dialog .pill{display:block;margin:16px 0 0 auto;min-width:110px}
+
+@media (prefers-reduced-motion:reduce){.slide,.uname i{transition:none}.on .clip{white-space:normal}.peek.on{height:auto;min-height:64px;padding-top:8px;padding-bottom:8px}}
+</style>
+
+<div id="app"></div>
+<dialog id="err" aria-labelledby="err-title">
+  <h2 id="err-title">カードの登録にエラーがあります</h2>
+  <ul id="err-list"></ul>
+  <p>該当カードは直すまで表示されません。書いたはずの面が「ない」と出るときは、その面の中でHTMLタグを閉じ忘れていないか確認してください。</p>
+  <button class="pill" id="err-close">閉じる</button>
+</dialog>
+
+<script>
+(() => {
+'use strict';
+
+/* 画面に出る名前の設定 */
+const LEVELS = ['基本', '応用'];
+const MARKS = {1: 'まだ', 2: 'あやふや', 3: '覚えた'};
+const STORE = 'kimatsu-gakushu-v1';
+
+const app = document.getElementById('app');
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+
+/* 要素を作る小道具 */
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'disabled') e.disabled = true;
+    else e.setAttribute(k, v);
+  }
+  e.append(...kids.flat().filter(x => x != null && x !== false));
+  return e;
+}
+
+/* ===== カードの読み込みとチェック ===== */
+const cards = new Map();   // key -> card
+const decks = {};          // 基本/応用 -> [{name, cards}]
+const errors = [];
+LEVELS.forEach(n => decks[n] = []);
+
+function filled(side) {
+  return side.textContent.trim() !== '' || side.querySelector('img,svg,math,video,audio,canvas,iframe,object,hr');
+}
+(function parse() {
+  const root = document.getElementById('card-data').content;
+  const units = new Map();
+  root.querySelectorAll('study-level,study-unit,study-card,side-a,side-b').forEach(n => {
+    const tag = n.localName, up = n.parentElement;
+    if (tag === 'study-level') {
+      const name = (n.getAttribute('name') || '').trim();
+      if (!decks[name]) errors.push(`study-level の name「${name}」は使えません（${LEVELS.join('・')}のみ）。`);
+    } else if (tag === 'study-unit') {
+      const lv = up && up.localName === 'study-level' ? (up.getAttribute('name') || '').trim() : null;
+      const name = (n.getAttribute('name') || '').trim() || '（単元名なし）';
+      if (lv == null) errors.push(`単元「${name}」が study-level の直下にありません。直前のタグの閉じ忘れを確認してください。`);
+      else if (decks[lv]) { const u = {level: lv, name, cards: []}; units.set(n, u); decks[lv].push(u); }
+    } else if (tag === 'study-card') {
+      const title = (n.getAttribute('title') || '').trim();
+      const label = title || '（タイトルなし）';
+      const u = units.get(up);
+      if (!u) {
+        if (!up || up.localName !== 'study-unit')
+          errors.push(`カード「${label}」が study-unit の直下にありません。直前のカードのタグの閉じ忘れを確認してください。`);
+        return;
+      }
+      const at = `${u.level}＞${u.name}＞「${label}」`;
+      const A = [...n.children].filter(c => c.localName === 'side-a');
+      const B = [...n.children].filter(c => c.localName === 'side-b');
+      const okA = A.length && filled(A[0]), okB = B.length && filled(B[0]);
+      const bad = [];
+      if (!okA && !okB) bad.push('A面もB面もありません。');
+      else if (!okB) bad.push('A面に対応するB面がありません。');
+      else if (!okA) bad.push('B面に対応するA面がありません。');
+      if (A.length > 1 || B.length > 1) bad.push('A面またはB面が2つ以上あります。');
+      if (okA && okB && A[0].querySelector('img[data-blank]') && !B[0].querySelector('img')) bad.push('A面の data-blank に対応する画像がB面にありません。');
+      if (!title) bad.push('title がありません。');
+      const id = n.getAttribute('id');
+      const key = id ? 'id:' + id : [u.level, u.name, title].join('|');
+      if (title && cards.has(key)) bad.push(id ? `id「${id}」が重複しています。` : '同じ単元に同じタイトルのカードがあります。');
+      if (bad.length) { errors.push(`${at}：${bad.join('')}`); return; }
+      const card = {key, title, level: u.level, unit: u.name, a: A[0], b: B[0]};
+      cards.set(key, card); u.cards.push(card);
+    } else if (!n.closest('study-card')) {
+      errors.push(`${tag === 'side-a' ? 'A面' : 'B面'}「${n.textContent.trim().slice(0, 20)}」が study-card の外にあります。`);
+    }
+  });
+})();
+
+function showErrors() {
+  const d = document.getElementById('err');
+  document.getElementById('err-list').replaceChildren(...errors.map(t => h('li', null, t)));
+  if (d.showModal) { if (!d.open) d.showModal(); } else alert('カードの登録にエラーがあります\n\n' + errors.join('\n'));
+}
+document.getElementById('err-close').addEventListener('click', () => document.getElementById('err').close());
+
+/* ===== ブラウザへの記録 ===== */
+let mem = {}, canSave = true;
+try { localStorage.setItem(STORE + '-test', '1'); localStorage.removeItem(STORE + '-test'); } catch (e) { canSave = false; }
+function records() {
+  if (canSave) try {
+    const v = JSON.parse(localStorage.getItem(STORE) || '{}');
+    mem = v && typeof v === 'object' ? v : {};
+  } catch (e) {}
+  return mem;
+}
+function record(key, change) {
+  const all = records();
+  all[key] = Object.assign({}, all[key], change);
+  if (canSave) try { localStorage.setItem(STORE, JSON.stringify(all)); } catch (e) { canSave = false; }
+}
+function byMark() {
+  const all = records(), out = {1: [], 2: [], 3: []};
+  for (const c of cards.values()) { const m = all[c.key] && all[c.key].mark; if (out[m]) out[m].push(c); }
+  return out;
+}
+function when(ms) {
+  const d = new Date(ms), p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}/${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+/* ===== 設定（文字サイズ・ボタン位置） ===== */
+const pc = matchMedia('(hover:hover) and (pointer:fine)');
+let conf = {size: 'm', nav: 'std'};
+try { Object.assign(conf, JSON.parse(localStorage.getItem(STORE + '-settings'))); } catch (e) {}
+function applyConf() { document.documentElement.dataset.size = conf.size; }
+applyConf();
+function setConf(change) {
+  Object.assign(conf, change); applyConf();
+  if (canSave) try { localStorage.setItem(STORE + '-settings', JSON.stringify(conf)); } catch (e) {}
+}
+let closeSettings = null;
+function settings() {
+  const seg = (label, key, opts) => {
+    const bs = opts.map(([v, text]) => h('button', {'aria-pressed': String(conf[key] === v), onclick() {
+      setConf({[key]: v});
+      bs.forEach((b, i) => b.setAttribute('aria-pressed', String(opts[i][0] === v)));
+    }}, text));
+    return h('div', {class: 'seg', role: 'group', 'aria-label': label}, bs);
+  };
+  const panel = h('div', {class: 'settings', id: 'settings', role: 'dialog', 'aria-label': '設定', hidden: ''},
+    h('div', {class: 'shead'}, h('h2', null, '設定'), h('button', {'aria-label': '設定を閉じる', onclick: () => open(false)}, '×')),
+    h('h3', null, 'カードの文字サイズ'), seg('カードの文字サイズ', 'size', [['s', '小'], ['m', '中'], ['l', '大']]),
+    h('div', {class: 'sample'}, '文字の見本 Abc'),
+    h('h3', null, '「←」「→」ボタンの位置'), seg('ボタンの位置', 'nav', [['std', pc.matches ? '左右の端' : '下端'], ['top', '上端']]));
+  const gear = h('button', {class: 'gear', 'aria-label': '設定', 'aria-expanded': 'false', 'aria-controls': 'settings', onclick: () => open(panel.hidden)});
+  gear.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="6" stroke-width="2.4"/><circle cx="12" cy="12" r="2" stroke-width="1.8"/><g stroke-width="3.4">'
+    + [0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M12 5.4V2.2" transform="rotate(${a} 12 12)"/>`).join('') + '</g></svg>';
+  function open(o) {
+    if (!o && panel.contains(document.activeElement)) gear.focus({preventScroll: true});
+    panel.hidden = !o; gear.setAttribute('aria-expanded', String(o));
+    closeSettings = o ? () => open(false) : null;
+  }
+  return h('div', {class: 'gearbox'}, gear, panel);
+}
+document.addEventListener('pointerdown', e => { if (closeSettings && !e.target.closest('.gearbox')) closeSettings(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && closeSettings) closeSettings(); });
+
+/* ===== 画面の移動（ブラウザの「戻る」に対応） ===== */
+let state = (history.state && history.state.view) ? history.state : {view: 'home', depth: 0};
+const trail = [];
+let useHistory = true;
+function go(view, arg) {
+  trail.push(state);
+  state = {view, arg, depth: (state.depth || 0) + 1};
+  try { history.pushState(state, ''); } catch (e) { useHistory = false; }
+  render(); scrollTo(0, 0);
+}
+function up() {
+  if (useHistory && state.depth > 0) { history.back(); return; }
+  state = trail.pop() || {view: 'home', depth: 0};
+  render();
+}
+addEventListener('popstate', e => { state = (e.state && e.state.view) ? e.state : {view: 'home', depth: 0}; render(); });
+
+/* ===== 学習セッション ===== */
+let ses = null;
+try { ses = JSON.parse(sessionStorage.getItem(STORE + '-run')); } catch (e) {}
+function keep() { try { sessionStorage.setItem(STORE + '-run', JSON.stringify(ses)); } catch (e) {} }
+function shuffle(list) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+/* pos は 0:1枚目A, 1:1枚目B, 2:2枚目A … 最後の次は終了画面 */
+function start(list, name, {at = 0, random = false, unit = null, stay = false} = {}) {
+  const l = random ? shuffle(list) : list;
+  ses = {keys: l.map(c => c.key), pos: at * 2, name: name + (random ? '（ランダム）' : ''), random, unit, prev: {}};
+  keep(); if (stay) study(1); else go('study');
+}
+
+/* ===== トップページ ===== */
+let reviewOpen = false;
+function home() {
+  const n = lv => decks[lv].reduce((s, u) => s + u.cards.length, 0);
+  const m = byMark(), any = m[1].length + m[2].length + m[3].length;
+  const box = h('div', {class: 'slide' + (reviewOpen ? ' open' : ''), id: 'review'},
+    h('div', null, any
+      ? h('div', {class: 'levels'}, [1, 2, 3].map(i =>
+          h('button', {class: 'lv', disabled: !m[i].length, onclick: () => go('review', i)},
+            h('span', {class: 'num', style: `--c:var(--m${i})`}, String(i)),
+            h('span', null, `定着度${i}：${MARKS[i]}`), h('span', null, `${m[i].length}枚`))))
+      : h('p', {class: 'empty'}, 'まだやってない')));
+  const rev = h('button', {class: 'tab', 'aria-expanded': String(reviewOpen), 'aria-controls': 'review', onclick() {
+    reviewOpen = !reviewOpen;
+    box.classList.toggle('open', reviewOpen);
+    rev.setAttribute('aria-expanded', String(reviewOpen));
+  }}, '再確認', h('small', null, '定着度ごと'));
+  app.className = 'home';
+  app.replaceChildren(
+    settings(),
+    h('h1', null, '期末学習プログラム'),
+    h('div', {class: 'menu'},
+      LEVELS.map(lv => h('button', {class: 'tab', onclick: () => go('list', lv)}, lv, h('small', null, `${n(lv)}枚`))),
+      h('button', {class: 'tab', disabled: !cards.size, onclick: () => start([...cards.values()], '全部', {random: true})},
+        '全部からランダム', h('small', null, `${cards.size}枚`)),
+      h('div', null, rev, box)),
+    errors.length ? h('p', {class: 'note'}, h('button', {onclick: showErrors}, `カードの登録エラーが${errors.length}件あります`)) : '',
+    canSave ? '' : h('p', {class: 'note'}, 'このブラウザの設定では記録を保存できません。閉じると日時と定着度が消えます。'));
+}
+
+/* ===== リスト（基本・応用・再確認） ===== */
+const opened = new Set();
+/* A面のHTMLを1行に平らにする */
+const INLINE = /^(b|strong|i|em|u|s|sub|sup|small|mark|code|span|ruby|rt|rp)$/;
+function flat(node) {
+  const out = document.createDocumentFragment();
+  node.childNodes.forEach(c => {
+    if (c.nodeType === 3) { out.append(c.data.replace(/\s+/g, ' ')); return; }
+    if (c.nodeType !== 1) return;
+    const t = c.localName;
+    if (t === 'script' || t === 'style') return;
+    if (t === 'br') out.append(' ');
+    else if (t === 'math') out.append(document.importNode(c, true));
+    else if (t === 'img' || t === 'svg') out.append(`［画像${c.getAttribute('alt') ? '：' + c.getAttribute('alt') : ''}］`);
+    else if (INLINE.test(t)) { const s = document.createElement(t); s.append(flat(c)); out.append(s); }
+    else out.append(flat(c), ' ');
+  });
+  return out;
+}
+/* A面を1行で表示し、はみ出すときだけ横に流す */
+function ticker(el, card) {
+  const clip = el.querySelector('.clip'), run = el.querySelector('.run');
+  let anim = null;
+  const stop = () => { if (anim) anim.cancel(); anim = null; };
+  const play = () => {
+    stop();
+    const over = run.offsetWidth - clip.clientWidth;
+    if (over <= 0 || calm.matches || !run.animate) return;
+    const move = over / 55 * 1000, wait = 1200, all = move + wait * 2, to = `translateX(${-over}px)`;
+    anim = run.animate([{transform: 'none', offset: 0}, {transform: 'none', offset: wait / all},
+      {transform: to, offset: (wait + move) / all}, {transform: to, offset: 1}], {duration: all, iterations: Infinity});
+  };
+  return {
+    play, stop,
+    show() { if (!run.hasChildNodes()) run.append(flat(card.a)); if (!el.classList.contains('on')) { el.classList.add('on'); return true; } },
+    hide() { stop(); el.classList.remove('on'); }
+  };
+}
+/* スマホ：画面に見えている行だけ流す */
+const tickers = new WeakMap();
+const seen = window.IntersectionObserver && new IntersectionObserver(es => es.forEach(e => {
+  const t = tickers.get(e.target); if (t) e.isIntersecting ? t.play() : t.stop();
+}), {threshold: .5});
+let turn;
+addEventListener('resize', () => { clearTimeout(turn); turn = setTimeout(() => {
+  if (!pc.matches && seen) app.querySelectorAll('.clip').forEach(c => { if (tickers.has(c)) { seen.unobserve(c); seen.observe(c); } });
+}, 200); });
+
+function row(card, i, list, name, {sub, unit, mark} = {}) {
+  let over = false, open = false, tick;
+  const refresh = () => {                     // PC：マウスを乗せている間と、B面を開いている間だけA面を出す
+    if (!pc.matches) return;
+    if (over || open) { if (tick.show()) tick.play(); } else tick.hide();
+  };
+  const box = h('div', {class: 'slide'}, h('div'));
+  const el = h('button', {class: 'peek', 'aria-expanded': 'false',
+    onpointerenter: e => { if (e.pointerType === 'mouse') { over = true; refresh(); } },
+    onpointerleave: () => { over = false; refresh(); },
+    onfocus: () => { if (el.matches(':focus-visible')) { over = true; refresh(); } },
+    onblur: () => { over = false; refresh(); },
+    onclick() {                               // バーのクリック/タップでB面を開閉
+      open = !open;
+      if (open && !box.firstChild.hasChildNodes())
+        box.firstChild.append(h('div', {class: 'ans'}, h('b', null, 'B面'), h('div', null, [...card.b.childNodes].map(c => document.importNode(c, true)))));
+      box.classList.toggle('open', open); el.setAttribute('aria-expanded', String(open)); refresh();
+    }
+  }, h('span', {class: 't'}, card.title), sub && h('span', {class: 's'}, sub), h('span', {class: 'clip'}, h('span', {class: 'run'})));
+  tick = ticker(el, card);
+  if (!pc.matches) {                          // スマホ：最初からA面を出す
+    tick.show();
+    const clip = el.querySelector('.clip'); tickers.set(clip, tick);
+    if (seen) seen.observe(clip);
+  }
+  return h('li', {class: 'row' + (mark ? ' m' : ''), style: mark && `--c:var(--m${mark});--bg:var(--t${mark})`},
+    h('div', {class: 'line'}, el,
+      mark && h('span', {class: 'num', role: 'img', 'aria-label': `定着度${mark} ${MARKS[mark]}`}, String(mark)),
+      h('button', {class: 'go', 'aria-label': `「${card.title}」のカードを開く`, onclick: () => start(list, name, {at: i, unit})}, '→')),
+    box);
+}
+function starters(list, name, unit) {
+  return [
+    h('button', {class: 'pill', 'aria-label': `${name}を最初から始める`, onclick: () => start(list, name, {unit})}, '最初から'),
+    h('button', {class: 'pill', 'aria-label': `${name}をランダムで始める`, onclick: () => start(list, name, {random: true, unit})}, 'ランダム')];
+}
+const upBtn = text => h('button', {class: 'up', onclick: up}, '‹ ' + text);
+
+function list(lv) {
+  app.className = 'list' + (pc.matches ? '' : ' touch');
+  const units = decks[lv].filter(u => u.cards.length), rec = records();
+  app.replaceChildren(h('div', {class: 'bar'}, upBtn('トップ')), h('h1', null, lv),
+    h('p', {class: 'legend'}, h('span', null, '定着度'), [1, 2, 3].map(i => h('span', null, h('i', {style: `--c:var(--m${i});--bg:var(--t${i})`}), `${i} ${MARKS[i]}`))),
+    ...(units.length ? units.map((u, i) => {
+      const id = lv + i, box = h('div', {class: 'slide' + (opened.has(id) ? ' open' : '')},
+        h('div', null, h('ul', {class: 'rows'}, u.cards.map((c, j) => row(c, j, u.cards, u.name, {unit: [lv, u.name], mark: MARKS[(rec[c.key] || {}).mark] && rec[c.key].mark})))));
+      const btn = h('button', {class: 'uname', 'aria-expanded': String(opened.has(id)), onclick() {
+        const o = !opened.has(id); o ? opened.add(id) : opened.delete(id);
+        box.classList.toggle('open', o); btn.setAttribute('aria-expanded', String(o));
+      }}, h('i'), h('span', null, u.name));
+      return h('section', {class: 'unit'}, h('div', {class: 'uhead'}, btn, starters(u.cards, u.name, [lv, u.name])), box);
+    }) : [h('p', {class: 'empty'}, 'カードがまだ登録されていません')]));
+}
+function review(i) {
+  app.className = 'list' + (pc.matches ? '' : ' touch');
+  const l = byMark()[i] || [], name = `定着度${i}`;
+  app.replaceChildren(h('div', {class: 'bar'}, upBtn('トップ')), h('h1', null, `${name}：${MARKS[i]}`),
+    l.length ? h('section', {class: 'unit'},
+      h('div', {class: 'uhead'}, h('span', {class: 'uname'}, `${l.length}枚`), starters(l, name)),
+      h('ul', {class: 'rows'}, l.map((c, j) => row(c, j, l, name, {sub: `${c.level}＞${c.unit}`}))))
+    : h('p', {class: 'empty'}, 'この定着度のカードはなくなりました'));
+}
+
+/* ===== 単語カード ===== */
+function step(d) {
+  if (!ses) return;
+  const p = ses.pos + d;
+  if (p < 0 || p > ses.keys.length * 2) return;
+  ses.pos = p; keep(); study(d);
+}
+/* 単元終了ページの「前の単元へ」「次の単元へ」 */
+function unitNav() {
+  if (!ses.unit) return null;                       // 全部からランダム・再確認では出さない
+  const [lv, name] = ses.unit, us = (decks[lv] || []).filter(u => u.cards.length), i = us.findIndex(u => u.name === name);
+  if (i < 0) return null;
+  const btn = (u, text, none) => h('button', {disabled: !u, onclick: () => start(u.cards, u.name, {random: ses.random, unit: [lv, u.name], stay: true})},
+    text, h('small', null, u ? u.name : none));
+  return h('div', {class: 'units'}, btn(us[i - 1], '← 前の単元へ', `${lv}の最初の単元です`), btn(us[i + 1], '次の単元へ →', `${lv}の最後の単元です`));
+}
+function study(dir) {
+  if (ses && Array.isArray(ses.keys) && ses.keys.some(k => !cards.has(k))) ses = null; // カード編集後の古い続き
+  if (!ses || !ses.keys.length) { state = {view: 'home', depth: 0}; try { history.replaceState(state, ''); } catch (e) {} home(); return; }
+  const total = ses.keys.length, n = Math.floor(ses.pos / 2), end = n >= total, isB = ses.pos % 2 === 1;
+  let face;
+  if (end) {
+    face = h('div', {class: 'end'}, h('h2', null, ses.unit ? 'この単元は終わりです' : '最後まで終わりました'), unitNav(),
+      h('button', {class: 'pill', onclick() {
+        if (ses.random) ses.keys = shuffle(ses.keys);
+        ses.pos = 0; ses.prev = {}; keep(); study(1);
+      }}, 'もう一度'),
+      h('button', {class: 'pill', onclick: up}, '前の画面に戻る'));
+  } else {
+    const card = cards.get(ses.keys[n]);
+    const inner = h('div', null);
+    (isB ? card.b : card.a).childNodes.forEach(c => inner.append(document.importNode(c, true)));
+    if (!isB) setupBlanks(inner, card);
+    let foot = null;
+    if (isB) {
+      const r = records()[card.key] || {};
+      if (!(card.key in ses.prev)) {       // この回で初めてB面を見たときだけ日時を更新
+        ses.prev[card.key] = r.seen || null; keep();
+        record(card.key, {seen: Date.now()});
+      }
+      const last = ses.prev[card.key];
+      const marks = [1, 2, 3].map(i => h('button', {class: 'mark', style: `--c:var(--m${i})`, 'aria-label': `定着度${i} ${MARKS[i]}`,
+        'aria-pressed': String(r.mark === i), onclick() {
+          record(card.key, {mark: i});
+          marks.forEach((b, j) => b.setAttribute('aria-pressed', String(j + 1 === i)));
+        }}, h('b', null, String(i)), MARKS[i]));
+      foot = h('div', {class: 'foot'},
+        h('p', {class: 'last'}, '前回確認した日時：', last ? h('time', {datetime: new Date(last).toISOString()}, when(last)) : '今回が初めて'),
+        h('div', {class: 'marks', role: 'group', 'aria-label': '定着度'}, marks));
+    }
+    face = h('article', {class: 'face' + (isB ? ' b' : '')},
+      h('div', {class: 'fhead'}, h('b', null, isB ? 'B面' : 'A面'), h('span', null, card.title)),
+      h('div', {class: 'body'}, inner), foot);
+  }
+  const stage = h('div', {class: 'stage', 'aria-live': 'polite'}, face);
+  app.className = 'study' + (conf.nav === 'top' ? ' nav-top' : '');
+  app.replaceChildren(
+    h('div', {class: 'bar'}, upBtn('戻る'), h('span', {class: 'where'}, ses.name), h('span', {class: 'count'}, `${Math.min(n + 1, total)} / ${total}`)),
+    h('div', {class: 'prog'}, h('div', {style: `width:${ses.pos / (total * 2) * 100}%`})),
+    stage,
+    h('nav', {class: 'nav', 'aria-label': 'カードの移動'},
+      h('button', {'aria-label': '戻る', disabled: ses.pos === 0, onclick: () => step(-1)}, '←'),
+      h('button', {'aria-label': '進む', disabled: end, onclick: () => step(1)}, '→')));
+  const body = face.querySelector('.body');
+  if (body && body.scrollWidth > body.clientWidth + 1) face.classList.add('wide');
+  swipe(stage, face);
+  if (body && body.querySelector('img')) pinch(face, body);
+  if (dir && !calm.matches && face.animate) {
+    const flip = !end && (dir > 0 ? isB : !isB);
+    face.animate([flip ? {transform: `rotateY(${dir * 65}deg)`, opacity: .3} : {transform: `translateX(${dir * 60}px)`, opacity: 0}, {transform: 'none', opacity: 1}],
+      {duration: 220, easing: 'ease-out'});
+  }
+}
+/* ===== 画像の空所補充 ===== */
+/* 2枚の画素を比べ、違う部分のまとまりを空所として返す（位置は 0〜1 の割合） */
+function findBlanks(pa, pb, W, H, gap) {
+  const N = W * H, diff = new Uint8Array(N);
+  let strong = 0;
+  for (let i = 0, p = 0; i < N; i++, p += 4) {
+    const d = Math.max(Math.abs(pa[p] - pb[p]), Math.abs(pa[p + 1] - pb[p + 1]), Math.abs(pa[p + 2] - pb[p + 2]));
+    diff[i] = d > 40 ? 2 : d > 14 ? 1 : 0;           // 2:はっきり違う 1:わずかに違う
+    if (d > 40) strong++;
+  }
+  if (strong > N * .4) return null;                  // 全体が違う＝位置ずれ
+  // 近い画素どうしをつなげるため、縦横に gap/2 だけ太らせる
+  const g = Math.max(1, Math.round(gap / 2)), fat1 = new Uint8Array(N), fat = new Uint8Array(N);
+  const spread = (src, hit, out, n, len, step, stride) => {
+    for (let a = 0; a < n; a++) {
+      let last = -1e9;
+      for (let k = 0; k < len; k++) { const i = a * stride + k * step; if (src[i] >= hit) last = k; if (k - last <= g) out[i] = 1; }
+      last = 1e9;
+      for (let k = len - 1; k >= 0; k--) { const i = a * stride + k * step; if (src[i] >= hit) last = k; if (last - k <= g) out[i] = 1; }
+    }
+  };
+  spread(diff, 2, fat1, H, W, 1, W);
+  spread(fat1, 1, fat, W, H, W, 1);
+  const done = new Uint8Array(N), stack = [];
+  let boxes = [];
+  const fill = (start, ok, visit) => {
+    stack.push(start); done[start] |= 1;
+    while (stack.length) {
+      const i = stack.pop(), x = i % W, y = (i - x) / W;
+      visit(i, x, y);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const X = x + dx, Y = y + dy, j = Y * W + X;
+        if (X >= 0 && Y >= 0 && X < W && Y < H && !done[j] && ok(j)) { done[j] = 1; stack.push(j); }
+      }
+    }
+  };
+  for (let i = 0; i < N; i++) {
+    if (diff[i] !== 2 || done[i]) continue;
+    const b = {x0: W, y0: H, x1: 0, y1: 0, n: 0};
+    // 太らせた範囲と、そこに続く「わずかな違い」（白塗りの縁など）までを1つの空所にする
+    fill(i, j => fat[j] || diff[j], (j, x, y) => {
+      if (!diff[j]) return;
+      if (diff[j] === 2) b.n++;
+      b.x0 = Math.min(b.x0, x); b.x1 = Math.max(b.x1, x + 1); b.y0 = Math.min(b.y0, y); b.y1 = Math.max(b.y1, y + 1);
+    });
+    if (b.n >= 12) boxes.push(b);                    // ごく小さい違いはノイズとして無視
+  }
+  for (let again = true; again;) {                   // 重なった枠は1つにする
+    again = false;
+    outer: for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i], b = boxes[j];
+      if (a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1) {
+        boxes[i] = {x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1)};
+        boxes.splice(j, 1); again = true; break outer;
+      }
+    }
+  }
+  return boxes.map(b => {
+    const x = Math.max(0, b.x0 - 2), y = Math.max(0, b.y0 - 2);
+    return {x: x / W, y: y / H, w: (Math.min(W, b.x1 + 2) - x) / W, h: (Math.min(H, b.y1 + 2) - y) / H};
+  }).sort((a, b) => a.y - b.y || a.x - b.x);
+}
+function loadImage(src) {
+  return new Promise((ok, ng) => {
+    const im = new Image(), u = new URL(src, document.baseURI);
+    if (/^http/.test(u.protocol) && u.origin !== location.origin) im.crossOrigin = 'anonymous';
+    im.onload = () => ok(im); im.onerror = () => ng(new Error('load')); im.src = u.href;
+  });
+}
+const found = new Map();
+function detect(srcA, srcB, gapAttr) {
+  const id = [srcA, srcB, gapAttr].join('\n');
+  if (!found.has(id)) {
+    const job = Promise.all([loadImage(srcA), loadImage(srcB)]).then(([a, b]) => {
+      const w = a.naturalWidth, h1 = a.naturalHeight;
+      if (Math.abs(w / h1 - b.naturalWidth / b.naturalHeight) > w / h1 * .01) throw new Error('shape');
+      const k = Math.min(1, 1600 / Math.max(w, h1)), W = Math.round(w * k), H = Math.round(h1 * k);
+      const px = im => {
+        const c = document.createElement('canvas'); c.width = W; c.height = H;
+        const x = c.getContext('2d', {willReadFrequently: true});
+        x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(im, 0, 0, W, H);
+        return x.getImageData(0, 0, W, H).data;
+      };
+      const gap = gapAttr > 0 ? gapAttr * k : Math.max(8, Math.max(W, H) * .012);
+      const list = findBlanks(px(a), px(b), W, H, gap);
+      if (!list) throw new Error('shape');
+      if (!list.length) throw new Error('same');
+      return list;
+    });
+    job.catch(() => found.delete(id));
+    found.set(id, job);
+  }
+  return found.get(id);
+}
+const IMG_ERR = {
+  load: '画像を読み込めませんでした。URLとファイル名を確認してください。',
+  shape: 'A面とB面の画像の大きさか位置がずれているため、空所を識別できませんでした。',
+  same: 'A面とB面の画像に違いが見つかりませんでした。',
+  SecurityError: 'このファイルを直接開いているため、ブラウザの制限で空所を識別できません。URLで公開したページから開いてください。'
+};
+/* A面の <img data-blank> を、押せる空所つきの画像に置き換える */
+function setupBlanks(root, card) {
+  root.querySelectorAll('img[data-blank]').forEach(img => {
+    const srcA = img.src, srcB = document.importNode(card.b.querySelector('img'), false).src;
+    const note = e => box.after(h('p', {class: 'imgnote'}, IMG_ERR[e.name] || IMG_ERR[e.message] || IMG_ERR.load));
+    const box = h('span', {class: 'blankimg'});
+    const size = () => { box.style.setProperty('--w', img.naturalWidth + 'px'); box.style.setProperty('--r', img.naturalWidth / img.naturalHeight); };
+    img.replaceWith(box); box.append(img); img.draggable = false;
+    if (img.complete && img.naturalWidth) size(); else img.addEventListener('load', size);
+    detect(srcA, srcB, Number(img.dataset.gap) || 0).then(list => {
+      const holes = list.map((b, i) => {
+        const pct = v => (v * 100).toFixed(4) + '%';
+        const key = h('img', {class: 'key', src: srcB, alt: '', hidden: '', draggable: 'false',
+          style: `clip-path:inset(${pct(b.y)} ${pct(1 - b.x - b.w)} ${pct(1 - b.y - b.h)} ${pct(b.x)})`});
+        const btn = h('button', {class: 'hole', 'aria-label': `空所${i + 1}の答え`, 'aria-pressed': 'false',
+          style: `left:${pct(b.x)};top:${pct(b.y)};width:${pct(b.w)};height:${pct(b.h)}`});
+        box.append(key, btn);
+        return {btn, key};
+      });
+      const flip = o => { o.key.hidden = !o.key.hidden; o.btn.setAttribute('aria-pressed', String(!o.key.hidden)); };
+      box.addEventListener('click', e => {
+        if (e.detail === 0) { const o = holes.find(o => o.btn === e.target); if (o) flip(o); return; } // キーボード操作
+        // 縮小されて小さくなった空所も押せるよう、指のときは少し外側まで受け付ける
+        const reach = pc.matches ? 3 : 14;
+        let best = null, dist = reach;
+        holes.forEach(o => {
+          const q = o.btn.getBoundingClientRect();
+          const d = Math.hypot(Math.max(q.left - e.clientX, 0, e.clientX - q.right), Math.max(q.top - e.clientY, 0, e.clientY - q.bottom));
+          if (d < dist || (d === 0 && !best)) { best = o; dist = d; }
+        });
+        if (best) flip(best);
+      });
+    }).catch(note);
+  });
+}
+/* 指で拡大している間は、スワイプでめくらず画面の移動を優先する */
+const vv = window.visualViewport;
+const zoomed = () => !!vv && vv.scale > 1.05;
+/* カードの画像を指2本で拡大し、拡大中は指1本で動かす */
+function pinch(face, body) {
+  const inner = body.firstElementChild, MAX = 6;
+  let s = 1, tx = 0, ty = 0, base = null, last = null;
+  const back = h('button', {class: 'unzoom', hidden: '', onclick: () => { s = 1; draw(); }}, '元の大きさ');
+  face.classList.add('pinch'); face.append(back);
+  // 拡大前の内容の位置（表示枠の左上から）
+  const measure = () => { const v = body.getBoundingClientRect(), q = inner.getBoundingClientRect(); base = {l: q.left - v.left - tx, t: q.top - v.top - ty, w: q.width / s, h: q.height / s, vl: v.left, vt: v.top, vw: v.width, vh: v.height}; };
+  const keepIn = (t, pos, size, view) => { const a = -pos, b = view - pos - size * s; return Math.min(Math.max(t, Math.min(a, b)), Math.max(a, b)); };
+  function draw() {
+    if (s < 1.03) { s = 1; tx = ty = 0; }
+    else { tx = keepIn(tx, base.l, base.w, base.vw); ty = keepIn(ty, base.t, base.h, base.vh); }
+    inner.style.transform = s === 1 ? '' : `translate(${tx}px,${ty}px) scale(${s})`;
+    face.classList.toggle('big', s > 1); back.hidden = s === 1;
+  }
+  // 2本の指が別々の部品（画像と余白など）に触れていても、まとめて1つの操作として読む
+  const read = all => { const ts = [...all].filter(t => body.contains(t.target)); return ts.length > 1
+    ? {n: 2, x: (ts[0].clientX + ts[1].clientX) / 2, y: (ts[0].clientY + ts[1].clientY) / 2, d: Math.hypot(ts[0].clientX - ts[1].clientX, ts[0].clientY - ts[1].clientY) || 1}
+    : ts.length ? {n: 1, x: ts[0].clientX, y: ts[0].clientY} : null; };
+  let moved = false;
+  body.addEventListener('touchstart', e => {
+    last = read(e.touches); moved = last.n > 1;
+    if (last.n > 1) { face.style.transform = ''; if (e.cancelable) e.preventDefault(); }
+    measure();
+  }, {passive: false});
+  body.addEventListener('touchmove', e => {
+    const now = read(e.touches);
+    if (!now || !last || (now.n === 1 && s === 1)) return;     // 等倍の1本指はスワイプとスクロールに任せる
+    if (now.n !== last.n) { last = now; return; }
+    if (now.n === 1 && !moved && Math.hypot(now.x - last.x, now.y - last.y) < 6) return; // タップの揺れ
+    moved = true;
+    if (e.cancelable) e.preventDefault();
+    if (now.n === 2) {
+      const k = Math.min(MAX, Math.max(1, s * now.d / last.d)) / s;
+      const ox = base.vl + base.l, oy = base.vt + base.t;       // 指の間の点を中心に拡大
+      tx = now.x - ox - (last.x - ox - tx) * k; ty = now.y - oy - (last.y - oy - ty) * k; s *= k;
+    } else { tx += now.x - last.x; ty += now.y - last.y; }
+    last = now; draw();
+  }, {passive: false});
+  const end = e => { if (moved && e.cancelable) e.preventDefault(); last = read(e.touches); };
+  body.addEventListener('touchend', end); body.addEventListener('touchcancel', end);
+  body.addEventListener('gesturestart', e => e.preventDefault());  // iOSのページ全体の拡大と重ならないように
+  body.addEventListener('scroll', () => { if (s === 1) base = null; });
+}
+if (vv) vv.addEventListener('resize', () => document.documentElement.classList.toggle('zoomed', zoomed()));
+
+/* 左へスワイプ＝進む、右へスワイプ＝戻る */
+function swipe(stage, face) {
+  let id = null, x, y;
+  stage.addEventListener('pointerdown', e => {
+    if (!e.isPrimary) { id = null; face.style.transform = ''; return; }        // 2本指の操作ではめくらない
+    if (e.pointerType === 'mouse' || zoomed() || face.classList.contains('big')) return; // 拡大中はめくらず、動かす操作にする
+    if (face.classList.contains('wide') && e.target.closest('.body')) return; // 横長の表などは横スクロール優先
+    if (e.clientX < 20 || e.clientX > innerWidth - 20) return;                // 端はブラウザの戻る操作にゆずる
+    id = e.pointerId; x = e.clientX; y = e.clientY;
+  });
+  stage.addEventListener('pointermove', e => {
+    if (e.pointerId !== id) return;
+    const dx = e.clientX - x;
+    if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(e.clientY - y)) face.style.transform = `translateX(${dx * .5}px)`;
+  });
+  // 横スワイプ中はブラウザ側の慣性スクロールを止める（直後のタップが無視されるのを防ぐ）
+  stage.addEventListener('touchmove', e => {
+    if (id === null || !e.cancelable || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    if (Math.abs(t.clientX - x) > Math.abs(t.clientY - y)) e.preventDefault();
+  }, {passive: false});
+  const done = e => {
+    if (e.pointerId !== id) return;
+    id = null; face.style.transform = '';
+    const dx = e.clientX - x, dy = e.clientY - y;
+    if (e.type === 'pointerup' && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) step(dx < 0 ? 1 : -1);
+  };
+  stage.addEventListener('pointerup', done);
+  stage.addEventListener('pointercancel', done);
+}
+addEventListener('keydown', e => {
+  if (state.view !== 'study' || e.altKey || e.ctrlKey || e.metaKey || document.getElementById('err').open) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+});
+
+function render() {
+  closeSettings = null; if (seen) seen.disconnect();
+  if (state.view === 'list' && decks[state.arg]) list(state.arg);
+  else if (state.view === 'review') review(state.arg);
+  else if (state.view === 'study') study(0);
+  else home();
+}
+if (pc.addEventListener) pc.addEventListener('change', () => { if (state.view !== 'study') render(); });
+render();
+if (errors.length) showErrors();
+})();
+</script>
+</body>
+</html>

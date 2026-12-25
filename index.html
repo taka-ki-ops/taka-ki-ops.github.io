@@ -125,13 +125,18 @@
   --desk:#e4ebec; --paper:#fff; --ink:#1b2a31; --sub:#53656d; --line:#c5d1d4;
   --a:#0b6b5c; --b:#c2322b; --on:#fff; --press:#eef3f3;
   --m1:#c2322b; --m2:#8f5b00; --m3:#0b6b5c;
+  --t1:#fbe3e0; --t2:#fbeec9; --t3:#d8f0e9;
+  --fs:clamp(19px,2.6vw,24px);
   --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP","Noto Sans CJK JP",Meiryo,system-ui,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root{
   --desk:#121b1f; --paper:#1e2a2f; --ink:#e8eff0; --sub:#a3b4ba; --line:#3a4b52;
   --a:#5cc9b4; --b:#ff8b80; --on:#10191c; --press:#28373d;
   --m1:#ff8b80; --m2:#e8b04f; --m3:#5cc9b4;
+  --t1:#432a2b; --t2:#3f3520; --t3:#1d3f3a;
 }}
+:root[data-size=s]{--fs:clamp(16px,2vw,19px)}
+:root[data-size=l]{--fs:clamp(25px,3.6vw,33px)}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.7 var(--font)}
@@ -148,7 +153,23 @@ h1,h2,p,ul{margin:0}
 .slide>div{overflow:hidden;min-height:0}
 
 /* ---- トップ ---- */
-.home h1{font-size:clamp(26px,7vw,38px);line-height:1.3;margin:8vh 0 28px}
+.home{position:relative}
+.home h1{font-size:clamp(26px,7vw,38px);line-height:1.3;margin:4vh 0 28px}
+.gearbox{position:relative;z-index:10;display:flex;justify-content:flex-end}
+.gear{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--paper);border:1px solid var(--line);color:var(--a)}
+.gear svg{width:26px;height:26px}
+.settings{position:absolute;top:56px;right:0;width:min(340px,calc(100vw - 32px));padding:16px 18px 20px;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 36px rgb(0 0 0/.28)}
+.settings[hidden]{display:none}
+.settings h2{font-size:18px}
+.settings h3{margin:14px 0 6px;font-size:14px;font-weight:700;color:var(--sub)}
+.shead{display:flex;align-items:center;justify-content:space-between}
+.shead button{width:44px;height:44px;margin-right:-10px;font-size:22px;line-height:1;color:var(--sub)}
+.seg{display:flex;border:1px solid var(--a);border-radius:8px;overflow:hidden}
+.seg button{flex:1;min-height:46px;color:var(--a);font-weight:700}
+.seg button+button{border-left:1px solid var(--a)}
+.seg button:focus-visible{outline-offset:-4px}
+.seg button[aria-pressed=true]{background:var(--a);color:var(--on)}
+.sample{height:64px;display:grid;place-items:center;font-size:var(--fs);line-height:1.3}
 .menu{display:grid;gap:12px}
 .tab{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:76px;
   padding:14px 20px 14px 56px;background:var(--paper);border:1px solid var(--line);border-radius:8px;text-align:left;font-size:20px;font-weight:700}
@@ -190,6 +211,13 @@ h1,h2,p,ul{margin:0}
 .run{display:inline-block;padding-right:4px}
 .go{flex:none;width:60px;font-size:20px;color:var(--a);border-left:1px solid var(--line)}
 
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:-6px 0 14px;font-size:13px;color:var(--sub)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:16px;height:16px;border-radius:4px;background:var(--bg);border:2px solid var(--c)}
+.row.m{background:var(--bg);box-shadow:inset 6px 0 0 var(--c)}
+.row.m .num{width:26px;height:26px;font-size:14px;align-self:center;margin-right:10px}
+.unit{overflow:hidden}
+
 /* ---- 単語カード ---- */
 #app.study{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0;overflow:hidden;
   padding-bottom:calc(88px + env(safe-area-inset-bottom))}
@@ -205,7 +233,7 @@ h1,h2,p,ul{margin:0}
 .fhead{flex:none;display:flex;gap:12px;align-items:baseline;padding:12px 16px 10px 50px;border-bottom:2px solid var(--c)}
 .fhead b{color:var(--c);white-space:nowrap}
 .fhead span{min-width:0;font-size:14px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.body{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;padding:20px;font-size:clamp(19px,2.6vw,24px);overflow-wrap:anywhere}
+.body{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;padding:20px;font-size:var(--fs);overflow-wrap:anywhere}
 .body>div{margin:auto;min-width:0;max-width:100%}
 .stage,.stage .body,.stage .body *{touch-action:pan-y}
 .stage .face.wide,.stage .wide .body,.stage .wide .body *{touch-action:auto}
@@ -227,9 +255,23 @@ h1,h2,p,ul{margin:0}
 .nav{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:20px;pointer-events:none;z-index:5}
 .nav button{pointer-events:auto;width:min(38vw,170px);height:60px;border-radius:30px;background:var(--a);color:var(--on);font-size:26px;line-height:1;box-shadow:0 4px 14px rgb(0 0 0/.22)}
 .nav button:disabled{background:var(--line);color:var(--sub);box-shadow:none}
-.end{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.nav-top .nav{bottom:auto;top:calc(10px + env(safe-area-inset-top))}
+#app.study.nav-top{padding-top:calc(78px + env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom))}
+/* PC（マウス操作）では左端と右端に置く */
+@media (hover:hover) and (pointer:fine){
+  #app.study:not(.nav-top){max-width:952px;padding-left:96px;padding-right:96px;padding-bottom:24px}
+  .study:not(.nav-top) .nav{top:0;bottom:0;align-items:center;justify-content:space-between;padding:0 18px}
+  .study:not(.nav-top) .nav button{width:60px;height:96px}
+}
+.end{height:100%;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
 .end h2{font-size:24px}
-.end .pill{min-width:200px;min-height:50px;background:var(--paper);font-size:16px}
+.end>:first-child{margin-top:auto}
+.end>:last-child{margin-bottom:auto}
+.units{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:520px}
+.units button{min-width:0;min-height:76px;padding:10px 12px;border-radius:10px;background:var(--a);color:var(--on);font-weight:700;line-height:1.4}
+.units small{display:block;font-size:12px;font-weight:400;overflow-wrap:anywhere}
+.units button:disabled{background:none;border:1px solid var(--line);color:var(--sub)}
+.end .pill{flex:none;min-width:200px;min-height:50px;background:var(--paper);font-size:16px}
 
 /* ---- エラーダイアログ ---- */
 dialog{width:min(560px,calc(100vw - 32px));max-height:80vh;padding:22px;border:0;border-top:6px solid var(--b);border-radius:8px;background:var(--paper);color:var(--ink);overflow:auto}
@@ -361,6 +403,43 @@ function when(ms) {
   return `${d.getFullYear()}/${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
+/* ===== 設定（文字サイズ・ボタン位置） ===== */
+const pc = matchMedia('(hover:hover) and (pointer:fine)');
+let conf = {size: 'm', nav: 'std'};
+try { Object.assign(conf, JSON.parse(localStorage.getItem(STORE + '-settings'))); } catch (e) {}
+function applyConf() { document.documentElement.dataset.size = conf.size; }
+applyConf();
+function setConf(change) {
+  Object.assign(conf, change); applyConf();
+  if (canSave) try { localStorage.setItem(STORE + '-settings', JSON.stringify(conf)); } catch (e) {}
+}
+let closeSettings = null;
+function settings() {
+  const seg = (label, key, opts) => {
+    const bs = opts.map(([v, text]) => h('button', {'aria-pressed': String(conf[key] === v), onclick() {
+      setConf({[key]: v});
+      bs.forEach((b, i) => b.setAttribute('aria-pressed', String(opts[i][0] === v)));
+    }}, text));
+    return h('div', {class: 'seg', role: 'group', 'aria-label': label}, bs);
+  };
+  const panel = h('div', {class: 'settings', id: 'settings', role: 'dialog', 'aria-label': '設定', hidden: ''},
+    h('div', {class: 'shead'}, h('h2', null, '設定'), h('button', {'aria-label': '設定を閉じる', onclick: () => open(false)}, '×')),
+    h('h3', null, 'カードの文字サイズ'), seg('カードの文字サイズ', 'size', [['s', '小'], ['m', '中'], ['l', '大']]),
+    h('div', {class: 'sample'}, '文字の見本 Abc'),
+    h('h3', null, '「←」「→」ボタンの位置'), seg('ボタンの位置', 'nav', [['std', pc.matches ? '左右の端' : '下端'], ['top', '上端']]));
+  const gear = h('button', {class: 'gear', 'aria-label': '設定', 'aria-expanded': 'false', 'aria-controls': 'settings', onclick: () => open(panel.hidden)});
+  gear.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="6" stroke-width="2.4"/><circle cx="12" cy="12" r="2" stroke-width="1.8"/><g stroke-width="3.4">'
+    + [0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M12 5.4V2.2" transform="rotate(${a} 12 12)"/>`).join('') + '</g></svg>';
+  function open(o) {
+    if (!o && panel.contains(document.activeElement)) gear.focus({preventScroll: true});
+    panel.hidden = !o; gear.setAttribute('aria-expanded', String(o));
+    closeSettings = o ? () => open(false) : null;
+  }
+  return h('div', {class: 'gearbox'}, gear, panel);
+}
+document.addEventListener('pointerdown', e => { if (closeSettings && !e.target.closest('.gearbox')) closeSettings(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && closeSettings) closeSettings(); });
+
 /* ===== 画面の移動（ブラウザの「戻る」に対応） ===== */
 let state = (history.state && history.state.view) ? history.state : {view: 'home', depth: 0};
 const trail = [];
@@ -388,10 +467,10 @@ function shuffle(list) {
   return a;
 }
 /* pos は 0:1枚目A, 1:1枚目B, 2:2枚目A … 最後の次は終了画面 */
-function start(list, name, {at = 0, random = false} = {}) {
+function start(list, name, {at = 0, random = false, unit = null, stay = false} = {}) {
   const l = random ? shuffle(list) : list;
-  ses = {keys: l.map(c => c.key), pos: at * 2, name: name + (random ? '（ランダム）' : ''), random, prev: {}};
-  keep(); go('study');
+  ses = {keys: l.map(c => c.key), pos: at * 2, name: name + (random ? '（ランダム）' : ''), random, unit, prev: {}};
+  keep(); if (stay) study(1); else go('study');
 }
 
 /* ===== トップページ ===== */
@@ -413,6 +492,7 @@ function home() {
   }}, '再確認', h('small', null, '定着度ごと'));
   app.className = 'home';
   app.replaceChildren(
+    settings(),
     h('h1', null, '期末学習プログラム'),
     h('div', {class: 'menu'},
       LEVELS.map(lv => h('button', {class: 'tab', onclick: () => go('list', lv)}, lv, h('small', null, `${n(lv)}枚`))),
@@ -466,7 +546,7 @@ function peekOn(el, card) {
 }
 document.addEventListener('pointerdown', e => { if (peeking && !peeking.el.contains(e.target)) peekOff(); });
 
-function row(card, i, list, name, sub) {
+function row(card, i, list, name, {sub, unit, mark} = {}) {
   let timer, x, y;
   const stop = () => clearTimeout(timer);
   const el = h('div', {class: 'peek', tabindex: '0',
@@ -479,28 +559,30 @@ function row(card, i, list, name, sub) {
     onfocus: () => { if (el.matches(':focus-visible')) peekOn(el, card); },
     onblur: peekOff
   }, h('span', {class: 't'}, card.title), sub && h('span', {class: 's'}, sub), h('span', {class: 'clip'}, h('span', {class: 'run'})));
-  return h('li', {class: 'row'}, el,
-    h('button', {class: 'go', 'aria-label': `「${card.title}」のカードを開く`, onclick: () => start(list, name, {at: i})}, '→'));
+  return h('li', {class: 'row' + (mark ? ' m' : ''), style: mark && `--c:var(--m${mark});--bg:var(--t${mark})`}, el,
+    mark && h('span', {class: 'num', role: 'img', 'aria-label': `定着度${mark} ${MARKS[mark]}`}, String(mark)),
+    h('button', {class: 'go', 'aria-label': `「${card.title}」のカードを開く`, onclick: () => start(list, name, {at: i, unit})}, '→'));
 }
-function starters(list, name) {
+function starters(list, name, unit) {
   return [
-    h('button', {class: 'pill', 'aria-label': `${name}を最初から始める`, onclick: () => start(list, name)}, '最初から'),
-    h('button', {class: 'pill', 'aria-label': `${name}をランダムで始める`, onclick: () => start(list, name, {random: true})}, 'ランダム')];
+    h('button', {class: 'pill', 'aria-label': `${name}を最初から始める`, onclick: () => start(list, name, {unit})}, '最初から'),
+    h('button', {class: 'pill', 'aria-label': `${name}をランダムで始める`, onclick: () => start(list, name, {random: true, unit})}, 'ランダム')];
 }
 const upBtn = text => h('button', {class: 'up', onclick: up}, '‹ ' + text);
 
 function list(lv) {
   app.className = 'list';
-  const units = decks[lv].filter(u => u.cards.length);
+  const units = decks[lv].filter(u => u.cards.length), rec = records();
   app.replaceChildren(h('div', {class: 'bar'}, upBtn('トップ')), h('h1', null, lv),
+    h('p', {class: 'legend'}, h('span', null, '定着度'), [1, 2, 3].map(i => h('span', null, h('i', {style: `--c:var(--m${i});--bg:var(--t${i})`}), `${i} ${MARKS[i]}`))),
     ...(units.length ? units.map((u, i) => {
       const id = lv + i, box = h('div', {class: 'slide' + (opened.has(id) ? ' open' : '')},
-        h('div', null, h('ul', {class: 'rows'}, u.cards.map((c, j) => row(c, j, u.cards, u.name)))));
+        h('div', null, h('ul', {class: 'rows'}, u.cards.map((c, j) => row(c, j, u.cards, u.name, {unit: [lv, u.name], mark: MARKS[(rec[c.key] || {}).mark] && rec[c.key].mark})))));
       const btn = h('button', {class: 'uname', 'aria-expanded': String(opened.has(id)), onclick() {
         const o = !opened.has(id); o ? opened.add(id) : opened.delete(id);
         box.classList.toggle('open', o); btn.setAttribute('aria-expanded', String(o));
       }}, h('i'), h('span', null, u.name));
-      return h('section', {class: 'unit'}, h('div', {class: 'uhead'}, btn, starters(u.cards, u.name)), box);
+      return h('section', {class: 'unit'}, h('div', {class: 'uhead'}, btn, starters(u.cards, u.name, [lv, u.name])), box);
     }) : [h('p', {class: 'empty'}, 'カードがまだ登録されていません')]));
 }
 function review(i) {
@@ -509,7 +591,7 @@ function review(i) {
   app.replaceChildren(h('div', {class: 'bar'}, upBtn('トップ')), h('h1', null, `${name}：${MARKS[i]}`),
     l.length ? h('section', {class: 'unit'},
       h('div', {class: 'uhead'}, h('span', {class: 'uname'}, `${l.length}枚`), starters(l, name)),
-      h('ul', {class: 'rows'}, l.map((c, j) => row(c, j, l, name, `${c.level}＞${c.unit}`))))
+      h('ul', {class: 'rows'}, l.map((c, j) => row(c, j, l, name, {sub: `${c.level}＞${c.unit}`}))))
     : h('p', {class: 'empty'}, 'この定着度のカードはなくなりました'));
 }
 
@@ -520,13 +602,22 @@ function step(d) {
   if (p < 0 || p > ses.keys.length * 2) return;
   ses.pos = p; keep(); study(d);
 }
+/* 単元終了ページの「前の単元へ」「次の単元へ」 */
+function unitNav() {
+  if (!ses.unit) return null;                       // 全部からランダム・再確認では出さない
+  const [lv, name] = ses.unit, us = (decks[lv] || []).filter(u => u.cards.length), i = us.findIndex(u => u.name === name);
+  if (i < 0) return null;
+  const btn = (u, text, none) => h('button', {disabled: !u, onclick: () => start(u.cards, u.name, {random: ses.random, unit: [lv, u.name], stay: true})},
+    text, h('small', null, u ? u.name : none));
+  return h('div', {class: 'units'}, btn(us[i - 1], '← 前の単元へ', `${lv}の最初の単元です`), btn(us[i + 1], '次の単元へ →', `${lv}の最後の単元です`));
+}
 function study(dir) {
   if (ses && Array.isArray(ses.keys) && ses.keys.some(k => !cards.has(k))) ses = null; // カード編集後の古い続き
   if (!ses || !ses.keys.length) { state = {view: 'home', depth: 0}; try { history.replaceState(state, ''); } catch (e) {} home(); return; }
   const total = ses.keys.length, n = Math.floor(ses.pos / 2), end = n >= total, isB = ses.pos % 2 === 1;
   let face;
   if (end) {
-    face = h('div', {class: 'end'}, h('h2', null, '最後まで終わりました'),
+    face = h('div', {class: 'end'}, h('h2', null, ses.unit ? 'この単元は終わりです' : '最後まで終わりました'), unitNav(),
       h('button', {class: 'pill', onclick() {
         if (ses.random) ses.keys = shuffle(ses.keys);
         ses.pos = 0; ses.prev = {}; keep(); study(1);
@@ -558,7 +649,7 @@ function study(dir) {
       h('div', {class: 'body'}, inner), foot);
   }
   const stage = h('div', {class: 'stage', 'aria-live': 'polite'}, face);
-  app.className = 'study';
+  app.className = 'study' + (conf.nav === 'top' ? ' nav-top' : '');
   app.replaceChildren(
     h('div', {class: 'bar'}, upBtn('戻る'), h('span', {class: 'where'}, ses.name), h('span', {class: 'count'}, `${Math.min(n + 1, total)} / ${total}`)),
     h('div', {class: 'prog'}, h('div', {style: `width:${ses.pos / (total * 2) * 100}%`})),
@@ -611,7 +702,7 @@ addEventListener('keydown', e => {
 });
 
 function render() {
-  peekOff();
+  peekOff(); closeSettings = null;
   if (state.view === 'list' && decks[state.arg]) list(state.arg);
   else if (state.view === 'review') review(state.arg);
   else if (state.view === 'study') study(0);

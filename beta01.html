@@ -37,7 +37,8 @@
      【文章の空欄】  A面で <span data-blank>答え</span> と書くと、赤い下線の空欄に
                      なり、押すと答えが出る
      【文字の飾り】  <span class="c-red">赤</span>  c-blue（青） bg-yellow / bg-red（背景）
-                     ul-black / ul-red（下線） 並べて書ける class="c-red ul-black"
+                     ul-black / ul-red（下線） fs-4 / fs-8 / fs-12 / fs-16 / fs-20（文字サイズpx）
+                     並べて書ける class="c-red ul-black"
      【作成ツール】  data-areas は空所の位置（％）、data-size は画像の大きさ（％）。
                      作成ツールが自動で書くので、手で直さなくてよい
 
@@ -167,6 +168,7 @@
   --m1:#c2322b; --m2:#8f5b00; --m3:#0b6b5c;
   --t1:#fbe3e0; --t2:#fbeec9; --t3:#d8f0e9;
   --fs:clamp(19px,2.6vw,24px);
+  --fk:1;
   --blue:#1d4ed8; --hy:#fff08a; --hr:#ffcdc8;
   --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP","Noto Sans CJK JP",Meiryo,system-ui,sans-serif;
 }
@@ -177,8 +179,8 @@
   --blue:#8fb6ff; --hy:#5f5300; --hr:#6d2c2a;
   --t1:#432a2b; --t2:#3f3520; --t3:#1d3f3a;
 }}
-:root[data-size=s]{--fs:clamp(16px,2vw,19px)}
-:root[data-size=l]{--fs:clamp(25px,3.6vw,33px)}
+:root[data-size=s]{--fk:.8;--fs:clamp(16px,2vw,19px)}
+:root[data-size=l]{--fk:1.35;--fs:clamp(25px,3.6vw,33px)}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.7 var(--font)}
@@ -329,6 +331,23 @@ h1,h2,p,ul{margin:0}
 .bg-red{background:var(--hr)}
 .ul-black,.ul-red{text-decoration:underline 2px var(--ink);text-underline-offset:4px}
 .ul-red{text-decoration-color:var(--b)}
+.fs-4{font-size:calc(4px*var(--fk))}
+.fs-8{font-size:calc(8px*var(--fk))}
+.fs-12{font-size:calc(12px*var(--fk))}
+.fs-16{font-size:calc(16px*var(--fk))}
+.fs-20{font-size:calc(20px*var(--fk))}
+rt{font-size:.5em;user-select:none;-webkit-user-select:none}
+/* 作成ツールの表：大きさは固定。入りきらない文字は折り返し、はみ出す分は隠す。
+   幅が足りない画面では、fitTables が表全体を縮小する */
+.tw{line-height:1.4;font-size:16px;--fk:1}
+.tw .kt{table-layout:fixed;border-collapse:collapse;margin:0}
+.tw .kt td{padding:0;vertical-align:top;border:1px solid var(--sub)}
+.tw .kt td>div{overflow:hidden;padding:3px 6px;overflow-wrap:anywhere;box-sizing:border-box}
+.tw .kt p,.tw .kt p+p{margin:0}
+:is(.body,.ans) :is(p,.tw)+.tw,:is(.body,.ans) .tw+:is(p,img,.blankimg){margin-top:.6rem}
+/* 長押しメニューを出さない */
+html{-webkit-touch-callout:none}
+.finger body{user-select:none;-webkit-user-select:none}
 /* 文章の空欄 */
 .tblank{border-bottom:2px solid var(--b);cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 .15em}
 .tblank[aria-pressed=false]{user-select:none;-webkit-user-select:none;background:rgb(194 50 43/.07)}
@@ -693,6 +712,7 @@ function row(card, i, list, name, {sub, unit, mark} = {}) {
       if (card.ref) box.firstChild.append(h('div', {class: 'ansref', 'aria-label': '参照'}, copyOf(card.ref)));
     }
     box.classList.toggle('open', o); el.setAttribute('aria-expanded', String(o)); refresh();
+    if (o) fitTables(box);
   };
   const el = h('button', {class: 'peek', 'aria-expanded': 'false',
     onpointerenter: e => { if (e.pointerType === 'mouse') { over = true; refresh(); } },
@@ -814,9 +834,10 @@ function study(dir) {
       h('button', {'aria-label': '戻る', disabled: ses.pos === 0, onclick: () => step(-1)}, '←'),
       h('button', {'aria-label': '進む', disabled: end, onclick: () => step(1)}, '→')));
   const body = face.querySelector('.body');
+  if (body) fitTables(body);
   if (body && body.scrollWidth > body.clientWidth + 1) face.classList.add('wide');
   swipe(stage, face);
-  if (body && body.querySelector('img')) pinch(face, body);
+  if (body && body.querySelector('img,.tw')) pinch(face, body);
   if (dir && !calm.matches && face.animate) {
     const flip = !end && (dir > 0 ? isB : !isB);
     face.animate([flip ? {transform: `rotateY(${dir * 65}deg)`, opacity: .3} : {transform: `translateX(${dir * 60}px)`, opacity: 0}, {transform: 'none', opacity: 1}],
@@ -935,6 +956,16 @@ function setupTextBlanks(root) {
     el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
   });
 }
+/* 表を、置かれた場所の幅に収める（文字サイズの設定にも合わせる） */
+function fitTables(root) {
+  root.querySelectorAll('.tw').forEach(tw => {
+    const host = tw.closest('.body') || tw.parentElement, cs = getComputedStyle(host), t = tw.querySelector('table');
+    const room = host.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), want = parseFloat(t.style.width) + 1;
+    const fk = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fk')) || 1;
+    if (room > 0) t.style.zoom = Math.min(fk, room / want);
+  });
+}
+addEventListener('resize', () => fitTables(document));
 /* data-size（％）の付いた画像の大きさを決める */
 function sizeImages(root) {
   root.querySelectorAll('img[data-size]').forEach(img => {
@@ -1076,6 +1107,12 @@ function render() {
   else home();
 }
 if (pc.addEventListener) pc.addEventListener('change', () => { if (state.view !== 'study') render(); });
+/* 右クリックと長押しのメニューを出さない（スマホで「PC版サイト」を表示したときも含む） */
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('dragstart', e => e.preventDefault());
+const finger = e => { if (e.type === 'touchstart' || e.pointerType === 'touch') document.documentElement.classList.add('finger'); };
+document.addEventListener('pointerdown', finger, true);
+document.addEventListener('touchstart', finger, {capture: true, passive: true});
 render();
 if (errors.length) showErrors();
 })();

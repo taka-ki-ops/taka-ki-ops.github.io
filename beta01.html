@@ -34,6 +34,13 @@
        ・空所が1つにまとまる → data-gap="4" のように小さい数を付ける
          1つの空所が分かれる → data-gap="25" のように大きい数を付ける
 
+     【文章の空欄】  A面で <span data-blank>答え</span> と書くと、赤い下線の空欄に
+                     なり、押すと答えが出る
+     【文字の飾り】  <span class="c-red">赤</span>  c-blue（青） bg-yellow / bg-red（背景）
+                     ul-black / ul-red（下線） 並べて書ける class="c-red ul-black"
+     【作成ツール】  data-areas は空所の位置（％）、data-size は画像の大きさ（％）。
+                     作成ツールが自動で書くので、手で直さなくてよい
+
      【カードを削除】<study-card …> から </study-card> までを消す
      【単元を追加】  <study-unit name="単元名"> ～ </study-unit> を
                      「基本」か「応用」の study-level の中に書く
@@ -160,12 +167,14 @@
   --m1:#c2322b; --m2:#8f5b00; --m3:#0b6b5c;
   --t1:#fbe3e0; --t2:#fbeec9; --t3:#d8f0e9;
   --fs:clamp(19px,2.6vw,24px);
+  --blue:#1d4ed8; --hy:#fff08a; --hr:#ffcdc8;
   --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP","Noto Sans CJK JP",Meiryo,system-ui,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root{
   --desk:#121b1f; --paper:#1e2a2f; --ink:#e8eff0; --sub:#a3b4ba; --line:#3a4b52;
   --a:#5cc9b4; --b:#ff8b80; --on:#10191c; --press:#28373d;
   --m1:#ff8b80; --m2:#e8b04f; --m3:#5cc9b4;
+  --blue:#8fb6ff; --hy:#5f5300; --hr:#6d2c2a;
   --t1:#432a2b; --t2:#3f3520; --t3:#1d3f3a;
 }}
 :root[data-size=s]{--fs:clamp(16px,2vw,19px)}
@@ -295,9 +304,15 @@ h1,h2,p,ul{margin:0}
 :is(.body,.ans) pre{white-space:pre-wrap}
 /* 画像：カードの幅と高さに収まる大きさを上限にする */
 .body{container-type:size}
-.body img{vertical-align:middle;max-height:60vh;max-height:max(100cqh,90px)}
+.body img{vertical-align:middle;max-height:60vh;max-height:max(var(--cap),90px)}
+.body>div{--cap:100cqh}
+.body>div:has(img):has(p){--cap:64cqh}          /* 文章と画像が両方あるとき */
+.body>div:has(img){width:100%}
+.body>div>img{display:block;margin-left:auto;margin-right:auto}
+.body img[data-size]{width:min(100%,var(--w));width:min(100%,var(--w),max(var(--cap),90px)*var(--r));max-height:none}
+.body p+img,.body p+.blankimg{margin-top:.6em}
 .ans img{max-height:60vh}
-.blankimg{position:relative;display:block;margin:0 auto;line-height:0;width:min(100%,var(--w));width:min(100%,var(--w),max(100cqh,90px)*var(--r))}
+.blankimg{position:relative;display:block;margin:0 auto;line-height:0;width:min(100%,var(--w));width:min(100%,var(--w),max(var(--cap),90px)*var(--r))}
 .body .blankimg img{display:block;width:100%;max-height:none}
 .body .blankimg .key{position:absolute;inset:0;height:100%;pointer-events:none}
 .body .blankimg .key[hidden]{display:none}
@@ -307,6 +322,19 @@ h1,h2,p,ul{margin:0}
 .hole:focus-visible{outline:3px solid #0b6b5c;outline-offset:2px}
 .imgnote{margin-top:10px;font-size:14px;line-height:1.6;color:var(--b);text-align:center}
 @media (max-width:600px){.body{padding:14px 10px}}
+/* 文字の飾り */
+.c-red{color:var(--b)}
+.c-blue{color:var(--blue)}
+.bg-yellow{background:var(--hy)}
+.bg-red{background:var(--hr)}
+.ul-black,.ul-red{text-decoration:underline 2px var(--ink);text-underline-offset:4px}
+.ul-red{text-decoration-color:var(--b)}
+/* 文章の空欄 */
+.tblank{border-bottom:2px solid var(--b);cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 .15em}
+.tblank[aria-pressed=false]{user-select:none;-webkit-user-select:none;background:rgb(194 50 43/.07)}
+.tblank[aria-pressed=false],.tblank[aria-pressed=false] *{color:transparent}
+.tblank[aria-pressed=false] *{background:none;text-decoration:none}
+
 /* 参照欄：本文より小さく、右下に置く */
 .ref{flex:none;align-self:flex-end;max-width:100%;max-height:5.2em;overflow:auto;padding:4px 16px 10px;text-align:right;
   font-size:clamp(12px,calc(var(--fs)*.6),18px);line-height:1.5;color:var(--sub);overflow-wrap:anywhere}
@@ -603,7 +631,8 @@ function flat(node) {
     if (c.nodeType !== 1) return;
     const t = c.localName;
     if (t === 'script' || t === 'style') return;
-    if (t === 'br') out.append(' ');
+    if (c.hasAttribute('data-blank') && t !== 'img') out.append('（　　　）');
+    else if (t === 'br') out.append(' ');
     else if (t === 'math') out.append(document.importNode(c, true));
     else if (t === 'img' || t === 'svg') out.append(`［画像${c.getAttribute('alt') ? '：' + c.getAttribute('alt') : ''}］`);
     else if (INLINE.test(t)) { const s = document.createElement(t); s.append(flat(c)); out.append(s); }
@@ -752,7 +781,8 @@ function study(dir) {
     const card = cards.get(ses.keys[n]);
     const inner = h('div', null);
     (isB ? card.b : card.a).childNodes.forEach(c => inner.append(document.importNode(c, true)));
-    if (!isB) setupBlanks(inner, card);
+    sizeImages(inner);
+    if (!isB) { setupBlanks(inner, card); setupTextBlanks(inner); }
     let foot = null;
     if (isB) {
       const r = records()[card.key] || {};
@@ -893,16 +923,41 @@ const IMG_ERR = {
   same: 'A面とB面の画像に違いが見つかりませんでした。',
   SecurityError: 'このファイルを直接開いているため、ブラウザの制限で空所を識別できません。URLで公開したページから開いてください。'
 };
+/* 文章の空欄：押すたびに答えを出し入れする */
+function setupTextBlanks(root) {
+  root.querySelectorAll('[data-blank]:not(img)').forEach((el, i) => {
+    el.classList.add('tblank'); el.tabIndex = 0;
+    el.setAttribute('role', 'button');
+    const set = o => { el.setAttribute('aria-pressed', String(o)); o ? el.removeAttribute('aria-label') : el.setAttribute('aria-label', `空欄${i + 1}`); };
+    const flip = () => set(el.getAttribute('aria-pressed') !== 'true');
+    set(false);
+    el.addEventListener('click', flip);
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+  });
+}
+/* data-size（％）の付いた画像の大きさを決める */
+function sizeImages(root) {
+  root.querySelectorAll('img[data-size]').forEach(img => {
+    const size = () => { img.style.setProperty('--w', img.naturalWidth * img.dataset.size / 100 + 'px'); img.style.setProperty('--r', img.naturalWidth / img.naturalHeight); };
+    if (img.complete && img.naturalWidth) size(); else img.addEventListener('load', size);
+  });
+}
+/* 作成ツールが書いた data-areas="x,y,幅,高さ;…"（％）を読む */
+function readAreas(text) {
+  const list = (text || '').split(';').map(a => a.split(',').map(Number)).filter(a => a.length === 4 && a.every(isFinite));
+  return list.length ? list.map(([x, y, w, h]) => ({x: x / 100, y: y / 100, w: w / 100, h: h / 100})) : null;
+}
 /* A面の <img data-blank> を、押せる空所つきの画像に置き換える */
 function setupBlanks(root, card) {
   root.querySelectorAll('img[data-blank]').forEach(img => {
     const srcA = img.src, srcB = document.importNode(card.b.querySelector('img'), false).src;
     const note = e => box.after(h('p', {class: 'imgnote'}, IMG_ERR[e.name] || IMG_ERR[e.message] || IMG_ERR.load));
     const box = h('span', {class: 'blankimg'});
-    const size = () => { box.style.setProperty('--w', img.naturalWidth + 'px'); box.style.setProperty('--r', img.naturalWidth / img.naturalHeight); };
+    const size = () => { box.style.setProperty('--w', img.naturalWidth * (img.dataset.size || 100) / 100 + 'px'); box.style.setProperty('--r', img.naturalWidth / img.naturalHeight); };
     img.replaceWith(box); box.append(img); img.draggable = false;
     if (img.complete && img.naturalWidth) size(); else img.addEventListener('load', size);
-    detect(srcA, srcB, Number(img.dataset.gap) || 0).then(list => {
+    const areas = readAreas(img.dataset.areas);
+    (areas ? Promise.resolve(areas) : detect(srcA, srcB, Number(img.dataset.gap) || 0)).then(list => {
       const holes = list.map((b, i) => {
         const pct = v => (v * 100).toFixed(4) + '%';
         const key = h('img', {class: 'key', src: srcB, alt: '', hidden: '', draggable: 'false',

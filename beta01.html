@@ -11,12 +11,17 @@
 <!-- ██████████████████████████████████████████████████████████████████
      ■■■  カード登録エリア  ここから  ■■■   （編集するのはこの範囲だけ）
 
-     【カードを追加】下の6行をコピーして、入れたい単元の中に貼り付ける
+     【カードを追加】下のまとまりをコピーして、入れたい単元の中に貼り付ける
 
         <study-card title="リストに出るタイトル">
           <side-a> A面（問題）をHTMLで書く </side-a>
           <side-b> B面（答え）をHTMLで書く </side-b>
+          <side-ref> 参照欄（引用元・書籍名とページなど）を書く </side-ref>
         </study-card>
+
+     【参照欄】      <side-ref> に1回書くと、A面とB面の右下に同じ内容が
+                     小さめの文字で出る。いらないカードでは行ごと消してよい
+                     改行は <br>、リンクは <a href="URL">文字</a>
 
      【画像を使う】  A面にもB面にも書ける。大きさはカードに合わせて自動調整
         <img src="content/画像名.png" alt="画像の説明">
@@ -53,6 +58,7 @@
       <study-card title="テストカード">
         <side-a><img src="https://taka-ki-ops.github.io/content/test001_a.png" data-blank alt="段階1：反応1-3"></side-a>
         <side-b><img src="https://taka-ki-ops.github.io/content/test001_b.png" alt="段階1：反応1-3"></side-b>
+        <side-ref>（記入例）『書籍名』第○版 p.000</side-ref>
       </study-card>
 
       <study-card title="B05 テスト01">
@@ -66,8 +72,9 @@
     <study-unit name="サンプル単元1：文字の書き方">
 
       <study-card title="ふつうの文章">
-        <side-a>光合成が行われる、植物の細胞の中にある緑色の小さなつくりを何というか。（この問題文は、リスト上でのテキストスクロールを確かめられるように長めに書いてあります）aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</side-a>
+        <side-a>光合成が行われる、植物の細胞の中にある緑色の小さなつくりを何というか。（この問題文は、リスト上でのテキストスクロールを確かめられるように長めに書いてあります）</side-a>
         <side-b><b>葉緑体</b></side-b>
+        <side-ref>（記入例）『書籍名』第○版 p.000–000<br>講義資料 第○回 スライド00</side-ref>
       </study-card>
 
       <study-card title="下付き・上付き文字">
@@ -300,6 +307,11 @@ h1,h2,p,ul{margin:0}
 .hole:focus-visible{outline:3px solid #0b6b5c;outline-offset:2px}
 .imgnote{margin-top:10px;font-size:14px;line-height:1.6;color:var(--b);text-align:center}
 @media (max-width:600px){.body{padding:14px 10px}}
+/* 参照欄：本文より小さく、右下に置く */
+.ref{flex:none;align-self:flex-end;max-width:100%;max-height:5.2em;overflow:auto;padding:4px 16px 10px;text-align:right;
+  font-size:clamp(12px,calc(var(--fs)*.6),18px);line-height:1.5;color:var(--sub);overflow-wrap:anywhere}
+.ref a,.ansref a{color:var(--a)}
+.ansref{margin:-6px 16px 14px;text-align:right;font-size:12px;line-height:1.5;color:var(--sub);overflow-wrap:anywhere}
 .foot{flex:none;padding:10px 16px 14px;border-top:1px solid var(--line)}
 .last{font-size:14px;color:var(--sub);margin-bottom:8px}
 .last time{color:var(--ink);font-variant-numeric:tabular-nums}
@@ -340,6 +352,7 @@ h1,h2,p,ul{margin:0}
   .fhead{padding-top:4px;padding-bottom:3px}
   .face::before{top:8px}
   .body{padding-top:8px;padding-bottom:8px}
+  .ref{padding:2px 12px 4px;font-size:12px;max-height:3.4em}
   .foot{display:flex;align-items:center;gap:12px;padding:6px 12px}
   .last{margin:0;font-size:12px;flex:none}
   .marks{flex:1}
@@ -404,7 +417,7 @@ function filled(side) {
 (function parse() {
   const root = document.getElementById('card-data').content;
   const units = new Map();
-  root.querySelectorAll('study-level,study-unit,study-card,side-a,side-b').forEach(n => {
+  root.querySelectorAll('study-level,study-unit,study-card,side-a,side-b,side-ref').forEach(n => {
     const tag = n.localName, up = n.parentElement;
     if (tag === 'study-level') {
       const name = (n.getAttribute('name') || '').trim();
@@ -438,14 +451,15 @@ function filled(side) {
       const key = id ? 'id:' + id : [u.level, u.name, title].join('|');
       if (title && cards.has(key)) bad.push(id ? `id「${id}」が重複しています。` : '同じ単元に同じタイトルのカードがあります。');
       if (bad.length) { errors.push(`${at}：${bad.join('')}`); return; }
-      const card = {key, title, level: u.level, unit: u.name, a: A[0], b: B[0]};
+      const card = {key, title, level: u.level, unit: u.name, a: A[0], b: B[0], ref: [...n.children].find(c => c.localName === 'side-ref' && filled(c)) || null};
       cards.set(key, card); u.cards.push(card);
     } else if (!n.closest('study-card')) {
-      errors.push(`${tag === 'side-a' ? 'A面' : 'B面'}「${n.textContent.trim().slice(0, 20)}」が study-card の外にあります。`);
+      errors.push(`${{'side-a': 'A面', 'side-b': 'B面', 'side-ref': '参照欄'}[tag]}「${n.textContent.trim().slice(0, 20)}」が study-card の外にあります。`);
     }
   });
 })();
 
+const copyOf = node => [...node.childNodes].map(c => document.importNode(c, true));
 function showErrors() {
   const d = document.getElementById('err');
   document.getElementById('err-list').replaceChildren(...errors.map(t => h('li', null, t)));
@@ -626,6 +640,16 @@ addEventListener('resize', () => { clearTimeout(turn); turn = setTimeout(() => {
   if (!pc.matches && seen) app.querySelectorAll('.clip').forEach(c => { if (tickers.has(c)) { seen.unobserve(c); seen.observe(c); } });
 }, 200); });
 
+/* 開いておけるB面は1つだけ。上の行が閉じても、押した行の位置が動かないように画面を合わせる */
+let openRow = null;
+function holdStill(el) {
+  const top = el.getBoundingClientRect().top, until = performance.now() + 380;
+  (function tick() {
+    const d = el.getBoundingClientRect().top - top;
+    if (Math.abs(d) >= 1) scrollBy(0, d);
+    if (performance.now() < until && el.isConnected) requestAnimationFrame(tick);
+  })();
+}
 function row(card, i, list, name, {sub, unit, mark} = {}) {
   let over = false, open = false, tick;
   const refresh = () => {                     // PC：マウスを乗せている間と、B面を開いている間だけA面を出す
@@ -633,16 +657,23 @@ function row(card, i, list, name, {sub, unit, mark} = {}) {
     if (over || open) { if (tick.show()) tick.play(); } else tick.hide();
   };
   const box = h('div', {class: 'slide'}, h('div'));
+  const set = o => {
+    open = o;
+    if (o && !box.firstChild.hasChildNodes()) {
+      box.firstChild.append(h('div', {class: 'ans'}, h('b', null, 'B面'), h('div', null, copyOf(card.b))));
+      if (card.ref) box.firstChild.append(h('div', {class: 'ansref', 'aria-label': '参照'}, copyOf(card.ref)));
+    }
+    box.classList.toggle('open', o); el.setAttribute('aria-expanded', String(o)); refresh();
+  };
   const el = h('button', {class: 'peek', 'aria-expanded': 'false',
     onpointerenter: e => { if (e.pointerType === 'mouse') { over = true; refresh(); } },
     onpointerleave: () => { over = false; refresh(); },
     onfocus: () => { if (el.matches(':focus-visible')) { over = true; refresh(); } },
     onblur: () => { over = false; refresh(); },
     onclick() {                               // バーのクリック/タップでB面を開閉
-      open = !open;
-      if (open && !box.firstChild.hasChildNodes())
-        box.firstChild.append(h('div', {class: 'ans'}, h('b', null, 'B面'), h('div', null, [...card.b.childNodes].map(c => document.importNode(c, true)))));
-      box.classList.toggle('open', open); el.setAttribute('aria-expanded', String(open)); refresh();
+      if (open) { set(false); openRow = null; return; }
+      if (openRow) { holdStill(el); openRow(false); }
+      set(true); openRow = set;
     }
   }, h('span', {class: 't'}, card.title), sub && h('span', {class: 's'}, sub), h('span', {class: 'clip'}, h('span', {class: 'run'})));
   tick = ticker(el, card);
@@ -741,7 +772,7 @@ function study(dir) {
     }
     face = h('article', {class: 'face' + (isB ? ' b' : '')},
       h('div', {class: 'fhead'}, h('b', null, isB ? 'B面' : 'A面'), h('span', null, card.title)),
-      h('div', {class: 'body'}, inner), foot);
+      h('div', {class: 'body'}, inner), card.ref && h('div', {class: 'ref', 'aria-label': '参照'}, copyOf(card.ref)), foot);
   }
   const stage = h('div', {class: 'stage', 'aria-live': 'polite'}, face);
   app.className = 'study' + (conf.nav === 'top' ? ' nav-top' : '');
@@ -983,7 +1014,7 @@ addEventListener('keydown', e => {
 });
 
 function render() {
-  closeSettings = null; if (seen) seen.disconnect();
+  closeSettings = null; openRow = null; if (seen) seen.disconnect();
   if (state.view === 'list' && decks[state.arg]) list(state.arg);
   else if (state.view === 'review') review(state.arg);
   else if (state.view === 'study') study(0);
